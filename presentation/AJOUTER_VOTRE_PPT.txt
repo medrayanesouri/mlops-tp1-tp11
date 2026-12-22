@@ -1,0 +1,2 @@
+Ajouter ici votre presentation PowerPoint existante (.ppt ou .pptx).
+Le professeur doit pouvoir la retrouver dans le depot GitHub public.

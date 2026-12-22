@@ -1,0 +1,13 @@
+{
+  "environnement": "C:\\Users\\emsi-ayaya\\Desktop\\tp-mlops-complet\\.venv",
+  "python": "3.11.9",
+  "mlflow": "3.17.1",
+  "sklearn": "1.9.1",
+  "donnees": 5000,
+  "fraudes": 568,
+  "train": 3750,
+  "test": 1250,
+  "modele_base": "RandomForest 300/12",
+  "base_mlflow": "mlflow.db neuve, sans runs historiques",
+  "tp4_execute": false
+}

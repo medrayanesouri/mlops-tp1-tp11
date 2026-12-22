@@ -1,0 +1,52 @@
+﻿TP4 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+TP4 - Versionnement des donnees et pipeline DVC
+
+Synthese constituee a partir des fichiers et de l'historique du projet.
+Aucun compte rendu TP4 distinct n'a ete retrouve ; ce texte ne constitue pas
+une preuve que toutes les questions et manipulations du sujet ont ete validees.
+
+Le projet contient dvc.yaml et dvc.lock. Le pipeline est separe en trois etapes :
+- preparer : src/preparer.py, donnees data/transactions.csv ; sortie data/prepare ;
+- entrainer : src/entrainer.py, donnees preparees et hyperparametres ; sortie models/model.pkl ;
+- evaluer : src/evaluer.py, modele et donnees preparees ; sortie reports/metrics.json.
+
+Git conserve les scripts, la configuration et les references DVC. Les donnees
+et les modeles volumineux sont geres par DVC. dvc repro rejoue seulement les
+etapes dont les dependances ou parametres ont change, ou restaure leurs sorties
+depuis le cache. Le stockage local du projet comprend dvcstore et stockage-dvc.
+
+L'historique Git contient notamment :
+cdd14c8 Initialisation DVC et stockage local
+b41fdea data: jeu de donnees v1
+a2440b5 data: jeu de donnees v2
+68bb288 pipeline: premiere execution DVC
+54ea9e2 pipeline DVC complet
+
+Le fichier LIRE_MOI.txt dit encore TP4 NON EXECUTE : cette ancienne note de
+preparation est anterieure aux fichiers et commits DVC retrouves. Elle ne doit
+pas etre utilisee seule pour conclure sur l'etat actuel du TP.
+
+
+Source dans le projet : dvc.yaml
+----------------------------------------------------------------------
+stages:
+  preparer:
+    cmd: python src/preparer.py
+    deps: [src/preparer.py, data/transactions.csv] # si l'un change, on rejoue
+    params: [preparation.test_size]
+    outs: [data/prepare]
+  entrainer:
+    cmd: python src/entrainer.py
+    deps: [src/entrainer.py, data/prepare]
+    params: [entrainement.n_estimators, entrainement.max_depth]
+    outs: [models/model.pkl]
+  evaluer:
+    cmd: python src/evaluer.py
+    deps: [src/evaluer.py, models/model.pkl, data/prepare]
+    metrics:
+      - reports/metrics.json:
+          cache: false # suivi par Git, pas par DVC

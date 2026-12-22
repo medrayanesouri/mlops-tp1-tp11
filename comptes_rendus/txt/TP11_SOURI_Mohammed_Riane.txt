@@ -1,0 +1,163 @@
+﻿TP11 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+Source dans le projet : tp11-projet/bilan-tp11.md
+----------------------------------------------------------------------
+TP11 - Bilan du 2 decembre 2026
+
+Parcours : Flutter et React Native / Expo, testes dans Chrome sur Windows. Modele : copie inchangee du TP10. Ecart a signaler au professeur : 0.6738 au lieu de 0.8899 pour Benali. Le bilan TP10 contenait deja cet ecart. Toutes les interfaces et le conteneur donnent le meme resultat local ; cela verifie la coherence, pas la conformite au score de reference du sujet.
+
+Contrat - etape 3
+
+POST http://localhost:8001/v1/predict, JSON, en-tete X-API-Key. Un champ inconnu est refuse.
+
+| Champ envoye | Type | Bornes |
+|---|---|---|
+| montant | nombre reel | strictement positif, <= 1 000 000 MAD |
+| anciennete | entier | 0 a 600 mois |
+| freq_24h | entier | 0 a 500 |
+| nuit | entier | 0 ou 1 |
+
+| Champ renvoye | Type |
+|---|---|
+| fraude | booleen, probabilite > 0.5 |
+| probabilite | reel arrondi a quatre decimales |
+| version_modele | chaine, 1.0.0 |
+| id_requete | chaine, huit caracteres hexadecimaux |
+
+Codes : 200 succes ; 401 cle absente ou incorrecte ; 422 saisie invalide ; 429 limite de debit atteinte. /health est public ; /v1/model-info et /v1/predict exigent la cle. La limite est de 60 requetes par minute par cle, dans le processus courant.
+
+Origines web autorisees : localhost:8081 et localhost:8082 (OPTIONS 200). localhost:9999 est refuse (OPTIONS 400). L'adresse du poste observee pour le Wi-Fi est 10.22.70.7 ; elle peut changer. La configuration testee expose l'API sur localhost uniquement. Le test de connexion depuis un telephone ou une autre machine n'a pas ete effectue.
+
+Flask et Django - etapes 4 a 9
+
+| Test | Flask v1 | Flask v2 | Django |
+|---|---|---|---|
+| Benali | Fraude probable, 0.6738 | Fraude probable, 0.6738 | Fraude probable, 0,6738 ; reference et historique |
+| montant -5 | Transaction normale, 0.0011 : incoherence metier | Valeur hors bornes : montant | Refuse par le formulaire ; aucun appel API |
+| montant abc | Tous les champs doivent etre des nombres. | Meme refus | Validation numerique du formulaire |
+| API arretee | Sans effet : modele local | Sans effet : modele local | Service de prediction indisponible, reessayez plus tard. |
+
+Les trois dossiers Django sont enregistres et visibles dans l'administration. Le test negatif est execute avec la validation HTML desactivee pour verifier celle du serveur. Le nombre de POST /v1/predict du journal reste inchange : aucun appel API n'a ete emis.
+
+Captures : Flask v1 Benali (preuves/flask-v1-benali.png), v1 negatif (preuves/flask-v1-negatif.png), Flask v2 Benali (preuves/flask-v2-benali.png), v2 negatif (preuves/flask-v2-negatif.png), Django Benali (preuves/django-benali.png), Django negatif (preuves/django-negatif.png), Django indisponible (preuves/django-api-arretee.png), administration (preuves/django-admin.png).
+
+Couche service - etape 12
+
+Les cinq cas ont ete executes sans ecran pour les deux parcours, contre l'API Docker sur 8001 et le vrai serveur muet sur 8998 :
+
+1. Benali : fraude=true, probabilite=0.6738, version=1.0.0 et reference.
+2. Montant -5 : Donnees saisies invalides.
+3. Mauvaise cle : Application non autorisee.
+4. Port 8999 sans serveur : Pas de connexion au service.
+5. Serveur muet, delai reduit a trois secondes : Le service ne repond pas, reessayez.
+
+Les tests unitaires verifient aussi les codes 429 et 500. Le test Flutter verifie les quatre etats, la desactivation du bouton pendant l'appel et la possibilite de recommencer apres une erreur.
+
+Plan de tests navigateur - etape 17
+
+| # | Test | Resultat observe | Captures |
+|---|---|---|---|
+| 1 | Benali | Fraude probable, 0.6738, version 1.0.0 et reference dans les deux apps. Ecart 0.8899 du sujet non resolu. | Expo (preuves/expo-benali.png), Flutter (preuves/flutter-benali.png) |
+| 2 | montant -5 | Donnees saisies invalides. | Expo (preuves/expo-negatif.png), Flutter (preuves/flutter-negatif.png) |
+| 3 | mauvaise cle | Application non autorisee. Cle de la requete remplacee par cle-perdue dans le navigateur de test. | Expo (preuves/expo-cle-invalide.png), Flutter (preuves/flutter-cle-invalide.png) |
+| 4 | conteneur arrete | Pas de connexion au service. Django : Service de prediction indisponible, reessayez plus tard. Conteneur reellement arrete puis restaure. | Expo (preuves/expo-api-arretee.png), Flutter (preuves/flutter-api-arretee.png), Django (preuves/django-api-arretee.png) |
+| 5 | delai | Le service ne repond pas, reessayez. Apres environ 8.4 s (Expo), 8.6 s (Flutter), bouton utilisable ensuite. Requete suspendue par Playwright ; vrai serveur muet teste separement sans ecran. | Expo (preuves/expo-delai.png), Flutter (preuves/flutter-delai.png) |
+| 6 | sans CORS | Pas de connexion au service. Console : blocked by CORS policy ; journal du conteneur temporaire : OPTIONS 400. Configuration normale restauree. | Expo (preuves/expo-sans-cors.png), Flutter (preuves/flutter-sans-cors.png), console (preuves/cors-console.txt), journal (preuves/sans-cors.txt) |
+| 7 | Django -5 | Refuse, aucun appel supplementaire dans le journal. | Capture (preuves/django-negatif.png) |
+| 8 | mode avion telephone | Non applicable au parcours navigateur ; non execute sur telephone. | Aucune capture revendiquee |
+
+Quatre etats : Expo formulaire (preuves/expo-formulaire.png), chargement (preuves/expo-chargement.png), resultat (preuves/expo-benali.png), erreur (preuves/expo-negatif.png) ; Flutter formulaire (preuves/flutter-formulaire.png), chargement (preuves/flutter-chargement.png), resultat (preuves/flutter-benali.png), erreur (preuves/flutter-negatif.png).
+
+Conteneur et trace - etapes 15 et 16
+
+L'image fraude-api:tp11 a ete construite depuis Dockerfile.local, qui reprend les dependances de l'image TP10 existante apres des echecs reseau lors du build standard. Les versions verifiees sont scikit-learn 1.9.1, pandas 3.0.6 et FastAPI 0.143.0. Le Dockerfile autonome est aussi fourni, mais sa construction complete n'a pas ete validee sur cette connexion. Le conteneur s'execute avec l'utilisateur app.
+
+| Client | Reference affichee et retrouvee dans docker logs | Probabilite |
+|---|---|---:|
+| Django | af819faa | 0.6738 |
+| Expo | 872d1139 | 0.6738 |
+| Flutter | 5642f0d1 | 0.6738 |
+
+Lignes reelles du journal Docker (preuves/docker-trace.txt) :
+
+text
+prediction id=af819faa version=1.0.0 proba=0.6738 duree_ms=28.4
+prediction id=872d1139 version=1.0.0 proba=0.6738 duree_ms=19.0
+prediction id=5642f0d1 version=1.0.0 proba=0.6738 duree_ms=12.3
+
+
+Le journal ne contient ni le corps de la transaction ni la cle. L'historique Django contient les donnees metier et la reference. Les captures mobiles et Django affichent les memes references que ce journal. Le changement API Python vers Docker n'a pas necessite de changement de contrat.
+
+Capture de la trace de bout en bout (preuves/trace-reference.png) ; galerie des 25 captures (preuves/index.html).
+
+Verification et livraison - etape 18
+
+| Verification | Resultat |
+|---|---|
+| pytest API / Flask | 12 reussis, 1 xfail explicite pour le score de reference du professeur |
+| Django | 3 tests reussis, migrations appliquees, check sans probleme |
+| Flutter | analyse sans probleme, 7 tests reussis, build web reussi |
+| Expo | lint et types sans erreur, 7 tests service reussis, export web reussi |
+| Navigateurs | Flask, Django, admin et deux apps ; plan de panne et captures executes |
+| Secrets / base | .env, .admin-local.txt et db.sqlite3 ignores par Git |
+| Bonus APK / emulateur | Non realises ; facultatifs |
+
+Les resultats navigateur detailles sont dans browser-results.json (preuves/browser-results.json). Les reponses aux dix questions sont dans compte-rendu.md (compte-rendu.md). Les instructions de relance sont dans README.md (README.md).
+
+Limites restantes : obtenir le modele de reference du professeur pour atteindre 0.8899, verifier le reseau sur telephone si ce support est demande, et reessayer le Dockerfile autonome avec une connexion fonctionnelle. Ces points ne sont pas presentes comme reussis.
+
+Source dans le projet : tp11-projet/compte-rendu.md
+----------------------------------------------------------------------
+TP11 - Reponses aux questions
+
+1. Validation des donnees
+
+Un modele statistique calcule une probabilite pour les nombres fournis ; il ne connait pas les contraintes metier. Flask v1 convertit seulement en nombres : -5 obtient donc un verdict. Flask v2 controle les bornes et les champs entiers. Django les controle avec son formulaire avant d'appeler l'API. Pydantic les controle a l'entree de l'API, meme si un client contourne son interface. Le modele local donne 0.6738 pour Benali, au lieu de 0.8899 dans le sujet : cet ecart existait au TP10.
+
+2. Nouvelle version du modele
+
+Flask charge sa copie de model.pkl au demarrage : il faut remplacer la copie et redemarrer chaque instance du site. Django et les mobiles utilisent l'API : seul son modele doit etre remplace et son serveur redemarre. Les clients restent identiques si le contrat est conserve. La version_modele doit etre mise a jour pour identifier la livraison.
+
+3. Fichiers Django et historique
+
+models.py definit la table Verification, forms.py les champs et contraintes, views.py le traitement du formulaire et l'appel HTTP, urls.py les routes, admin.py l'administration. La base conserve les valeurs de la transaction, la date, le verdict, la probabilite et id_requete. L'API journalise seulement la reference, la version, la probabilite et la duree pour assurer une trace sans donnees personnelles. L'historique metier doit rester reserve aux utilisateurs autorises ; la base locale n'est pas commitee.
+
+4. CORS
+
+Deux ports constituent deux origines differentes. Le navigateur applique la politique de meme origine et verifie les autorisations CORS, notamment via OPTIONS avant le POST avec X-API-Key. L'appel de Django part du serveur Python ; un client mobile natif n'applique pas cette politique du navigateur. Pour autoriser une page sur 8090, ajouter http://localhost:8090 a ORIGINES_WEB puis redemarrer l'API ou recreer le conteneur avec le fichier .env actualise. CORS ne remplace pas l'authentification.
+
+5. Adresse de l'API
+
+localhost designe l'appareil qui execute le client. Dans un emulateur Android il designe l'emulateur ; 10.0.2.2 est l'alias special de son poste hote. Chrome sur le poste doit utiliser localhost, et kIsWeb permet ce choix. Un vrai telephone utilise l'IPv4 LAN du poste, sur le meme reseau, avec le port de l'API et une autorisation reseau adaptee. Ici le port hote est 8001 car 8000 est utilise par MLflow. La configuration actuelle est limitee aux tests locaux.
+
+6. Tester la couche service
+
+Les essais sans ecran isolent les erreurs d'adresse, de cle, de validation et de reseau avant d'ajouter le rendu. Le serveur muet accepte la connexion mais ne repond pas. Sans delai maximal, l'attente pourrait rester indefinie et le bouton serait bloque. Le service limite l'attente a huit secondes, trois dans les essais rapides.
+
+7. Quatre etats
+
+Formulaire initial, chargement, resultat et erreur. Le bouton est desactive pendant l'appel pour empecher les doubles soumissions et signaler le travail en cours. Une erreur termine le chargement et permet de recommencer. La version et la reference accompagnent le resultat.
+
+8. Passage au conteneur
+
+Les chemins HTTP, le schema JSON, l'en-tete X-API-Key et l'adresse publique sont conserves. Docker publie le port interne 8000 sur le port hote 8001. Les applications dependent du contrat, pas du mode de lancement du serveur.
+
+9. Cle et application grand public
+
+La cle lue par Django reste dans l'environnement du serveur et n'est pas envoyee au navigateur. Une cle incluse dans JavaScript, Dart ou un APK peut etre extraite : celle du TP identifie seulement l'application et n'est pas un secret utilisateur. Une application publique doit utiliser l'authentification des utilisateurs, des jetons courts, des autorisations cote serveur, HTTPS, la rotation et des limites de debit adaptees. Les vrais secrets ne doivent pas etre integres au client.
+
+10. HTTP Android et production
+
+L'autorisation de HTTP en clair convient seulement au developpement local. En production, exposer l'API en HTTPS avec un certificat valide et configurer les clients avec cette URL. Retirer l'exception usesCleartextTraffic si elle a ete ajoutee pour le TP, conserver la permission INTERNET et ne pas desactiver la verification des certificats. Le bonus APK et le telephone ne sont pas testes dans cette livraison.
+
+Complement - essai sur telephone confirme ensuite par l'etudiant
+L'application Expo a fonctionne sur le telephone apres configuration de l'acces
+a l'API via le partage de connexion du telephone. Cette confirmation concerne
+le fonctionnement general. Les captures du telephone, le test en mode avion
+et la correspondance d'une reference de telephone avec le journal ne sont pas
+attestes ici, car leurs preuves n'ont pas ete fournies dans cette conversation.
+Les mentions de non-test telephone du bilan initial sont donc anterieures a
+cette confirmation. Le score local Benali reste 0.6738 au lieu de 0.8899.

@@ -1,0 +1,16 @@
+.env
+db.sqlite3
+node_modules/
+.expo/
+dist/
+.dart_tool/
+build/
+__pycache__/
+.pytest_cache/
+*.log
+.admin-local.txt
+.processes.json
+!preuves/
+!preuves/**
+preuves/*.log
+preuves/flutter-check.png

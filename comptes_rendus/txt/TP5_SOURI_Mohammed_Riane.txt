@@ -1,0 +1,56 @@
+﻿TP5 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+TP5 - Workflow visuel Orange pour la detection de fraude
+
+Synthese du fichier workflow/fraude-tp5.ows present dans le projet.
+Aucun compte rendu TP5 distinct n'a ete retrouve. Les scores des widgets et
+les manipulations interactives ne sont pas certifies par la seule presence
+du workflow ; aucune mesure manquante n'est inventee ici.
+
+Le workflow rassemble le chargement des donnees, leur echantillonnage,
+la comparaison de modeles, les matrices de confusion, les courbes ROC,
+la sauvegarde d'un modele et les predictions.
+
+Modeles proposes : Logistic Regression, kNN, Random Forest, Gradient Boosting.
+Le pretraitement est raccorde au kNN. Le Gradient Boosting est raccorde aux
+widgets Save Model et Predictions.
+
+Les canaux Data Sample et Remaining Data alimentent respectivement Data et
+Test Data de Test and Score. L'evaluation doit comparer les modeles sur le meme
+decoupage. F1, rappel, precision et faux positifs doivent etre interpretes selon
+les couts metier ; la seule accuracy est insuffisante sur des fraudes rares.
+
+Noeuds effectivement enregistres :
+- File
+- Data Sampler
+- Test and Score
+- Logistic Regression
+- kNN
+- Random Forest
+- Gradient Boosting
+- Data Table
+- Preprocess
+- Confusion Matrix
+- ROC Analysis
+- Save Model
+- Predictions
+
+Connexions enregistrees :
+- File [Data] -> Data Sampler [Data]
+- Data Sampler [Data Sample] -> Test and Score [Data]
+- Data Sampler [Remaining Data] -> Test and Score [Test Data]
+- Gradient Boosting [Learner] -> Test and Score [Learner]
+- Random Forest [Learner] -> Test and Score [Learner]
+- kNN [Learner] -> Test and Score [Learner]
+- Logistic Regression [Learner] -> Test and Score [Learner]
+- File [Data] -> Data Table [Data]
+- Preprocess [Preprocessor] -> kNN [Preprocessor]
+- Test and Score [Evaluation Results] -> Confusion Matrix [Evaluation Results]
+- Test and Score [Evaluation Results] -> ROC Analysis [Evaluation Results]
+- Data Sampler [Data Sample] -> Gradient Boosting [Data]
+- Gradient Boosting [Model] -> Save Model [Model]
+- Data Sampler [Data Sample] -> Predictions [Data]
+- Gradient Boosting [Model] -> Predictions [Predictors]

@@ -1,0 +1,28 @@
+﻿TP1 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+Source dans le projet : comptes_rendus/reponses_TP01.txt
+----------------------------------------------------------------------
+TP01 - Réponses aux questions de fin
+
+1. Quelle différence faites-vous entre un paramètre et une métrique dans MLflow ? Donnez un exemple de chaque.
+
+Un paramètre décrit un réglage choisi avant l’exécution, par exemple n_estimators=300 ou max_depth=12. Une métrique mesure un résultat observé, par exemple le F1 sur le jeu de test. Les métriques peuvent aussi être suivies au fil des étapes.
+
+2. Deux exécutions ont un F1 très proche mais des durées très différentes. Laquelle promouvez-vous, et pourquoi ?
+
+Si l’écart de F1 est négligeable au regard de la variabilité de l’évaluation et des exigences métier, je retiens le modèle le plus rapide, sous réserve qu’il respecte les contraintes de rappel, de latence et de fiabilité. Il réduit le coût de calcul. Je vérifie d’abord que la comparaison utilise les mêmes données et conditions de mesure.
+
+3. À quoi sert l’alias production plutôt que le numéro de version dans le code du service d’inférence ?
+
+L’alias désigne la version actuellement approuvée. Le code conserve models:/fraude-tp1@production lorsque l’on promeut une autre version ou effectue un retour arrière. Un modèle déjà chargé reste toutefois en mémoire : il faut le recharger ou redémarrer le service pour prendre en compte le déplacement de l’alias.
+
+4. Que contient exactement le fichier .dvc, et pourquoi Git ne doit-il pas suivre le CSV lui-même ?
+
+Le fichier transactions.csv.dvc contient une section outs avec le chemin du CSV, sa taille, le type de hachage et son empreinte MD5. Les données sont dans le cache DVC et, après dvc push, dans le stockage distant. Git suit ce petit pointeur et le code. Cela évite de grossir l’historique Git avec chaque version du CSV ; un petit CSV pourrait techniquement être suivi par Git, mais ce TP illustre la séparation adaptée aux données volumineuses.
+
+5. Citez deux informations qu’il faudrait journaliser en plus pour qu’une exécution soit vraiment reproductible.
+
+Le commit Git exact du code et l’empreinte ou la version DVC du jeu de données. Il faut également conserver les versions des dépendances, les graines aléatoires, la méthode de découpage et, si nécessaire, les caractéristiques de l’environnement matériel.

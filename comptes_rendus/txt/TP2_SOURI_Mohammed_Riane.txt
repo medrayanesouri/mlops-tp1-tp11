@@ -1,0 +1,32 @@
+﻿TP2 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+Source dans le projet : comptes_rendus/reponses_TP02.txt
+----------------------------------------------------------------------
+TP02 - Réponses aux questions de fin
+
+1. Pourquoi l’étape d’entraînement ne doit-elle jamais refaire elle-même le découpage train / test ?
+
+La préparation doit produire un découpage unique et traçable. L’entraînement consomme uniquement le train et l’évaluation uniquement le test. Refaire le découpage risquerait de changer les observations évaluées, de rendre les comparaisons incohérentes ou de provoquer une fuite de données.
+
+2. Quel intérêt y a-t-il à structurer les exécutions en parent et enfants plutôt qu’en une seule ?
+
+L’exécution parente rassemble les paramètres, le résultat global et le statut du pipeline. Les enfants isolent les étapes, leur durée et leurs erreurs. Cette structure facilite le diagnostic et permet de retrouver quelle étape a échoué sans perdre le contexte de l’ensemble.
+
+3. Le seuil de validation est fixé à 0,82. Comment le choisiriez-vous dans un vrai projet ?
+
+Je pars des coûts des fraudes manquées et des fausses alertes, des contraintes de traitement et d’une référence métier. Je choisis puis valide le seuil d’acceptation sur un jeu de validation représentatif ou par validation croisée, avec une estimation de l’incertitude. Le test final reste réservé à l’évaluation finale. Le seuil minimal de F1 et le seuil de probabilité de classification sont deux réglages distincts.
+
+4. Que se passe-t-il si deux étudiants lancent le pipeline avec des params.yaml différents sans le versionner ?
+
+Les modèles et métriques peuvent différer sans qu’il soit possible de retrouver sûrement la configuration de chaque exécution. Comparaison, audit et reproduction deviennent fragiles. Il faut versionner params.yaml dans Git et journaliser l’intégralité des paramètres ou le fichier comme artefact MLflow.
+
+5. Quelle étape du pipeline serait la plus coûteuse sur un vrai jeu de données, et que cela implique-t-il ?
+
+L’entraînement est souvent le plus coûteux, surtout avec de nombreux modèles ou hyperparamètres, mais une préparation massive peut dominer. Il faut mesurer les durées, dimensionner les ressources, réutiliser les étapes inchangées avec un cache et éviter les réentraînements inutiles.
+
+6. Avec stratify=df['fraude'], le F1 passe de 0,8636 à 0,7849. Le modèle est-il devenu moins bon ? Que mesure-t-on réellement ?
+
+On a changé les observations de train et de test, donc aussi le modèle appris et la difficulté de l’évaluation. Cette seule comparaison ne prouve pas une dégradation intrinsèque. Le F1 estime le compromis précision/rappel sur un échantillon donné et au seuil de décision utilisé. La stratification préserve les proportions de classes sans garantir un F1 supérieur. Pour comparer, utiliser des découpages identiques et plusieurs évaluations, idéalement stratifiées. Les valeurs citées sont celles de l’énoncé, pas des mesures à inventer.

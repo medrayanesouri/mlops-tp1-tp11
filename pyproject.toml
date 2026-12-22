@@ -1,0 +1,4 @@
+[project]
+name = "tp-mlops-complet"
+version = "0.1.0"
+requires-python = ">=3.11"

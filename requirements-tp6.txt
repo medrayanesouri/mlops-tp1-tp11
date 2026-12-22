@@ -1,0 +1,6 @@
+# Extra requirements for TP06; keep the common environment.
+h2o==3.46.0.12
+flaml[automl]==2.7.0
+mlflow==3.17.1
+requests
+joblib

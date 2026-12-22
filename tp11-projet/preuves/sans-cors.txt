@@ -1,0 +1,8 @@
+INFO:     172.17.0.1:41462 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:41476 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+INFO:     172.17.0.1:41476 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+2026-12-02 16:47:40,487 INFO origines web autorisees (CORS) : AUCUNE
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

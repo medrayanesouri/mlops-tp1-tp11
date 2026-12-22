@@ -1,0 +1,3 @@
+prefect==3.9.0
+# Prefect 3.9 scheduling uses SQLAlchemy 2.0 bulk-insert behavior.
+sqlalchemy>=2.0,<2.1

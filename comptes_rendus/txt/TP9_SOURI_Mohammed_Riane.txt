@@ -1,0 +1,87 @@
+﻿TP9 - SOURI Mohammed Riane
+======================================================================
+Compilation des documents disponibles dans le projet tp-mlops.
+Les limites et verifications manquantes sont conservees.
+
+TP9 - Conteneurisation Docker et configuration Kubernetes
+
+Synthese des fichiers existants dans fraude-api/ ; aucun compte rendu TP9
+distinct n'a ete retrouve. Les configurations sont presentees comme des
+artefacts disponibles, sans revendiquer des tests de deploiement non documentes.
+
+Le Dockerfile part de python:3.12-slim, installe requirements.txt, copie api/
+et models/, puis lance Uvicorn sur le port interne 8000 avec api.main:app.
+Un client Python est present dans api/client.py.
+
+Les fichiers Kubernetes decrivent un Deployment fraude-api avec deux replicas,
+une sonde readiness sur /health et un Service de port 80 vers le port 8000.
+Le Deployment demande 100m CPU et 256Mi de memoire et limite a 500m et 512Mi.
+L'image referencee est fraude-api:1.0 avec imagePullPolicy IfNotPresent.
+
+Docker fournit un environnement d'execution pour l'API. Kubernetes gere les
+replicas et l'acces via le Service. Pour confirmer un deploiement il faut
+verifier l'etat des pods, la disponibilite de l'image, les sondes et un appel
+reel au service. Aucun resultat d'une telle verification n'est ajoute ici.
+
+
+Source dans le projet : fraude-api/Dockerfile
+----------------------------------------------------------------------
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir --timeout 300 --retries 10 -r requirements.txt
+COPY api/ ./api/
+COPY models/ ./models/
+EXPOSE 8000
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+Source dans le projet : fraude-api/k8s/deployment.yaml
+----------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraude-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fraude-api
+  template:
+    metadata:
+      labels:
+        app: fraude-api
+    spec:
+      containers:
+        - name: api
+          image: fraude-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+Source dans le projet : fraude-api/k8s/service.yaml
+----------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraude-api
+spec:
+  selector:
+    app: fraude-api
+  ports:
+    - port: 80
+      targetPort: 8000

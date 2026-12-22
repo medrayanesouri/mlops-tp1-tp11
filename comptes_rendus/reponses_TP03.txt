@@ -1,0 +1,22 @@
+﻿TP03 - Réponses aux questions de fin
+
+1. Citez trois éléments contenus dans le dossier model en plus du fichier sérialisé, et leur utilité.
+
+MLmodel décrit les flavors, les chemins et la signature du modèle. requirements.txt précise les dépendances Python nécessaires. conda.yaml décrit un environnement Conda permettant de reconstruire l’environnement. On trouve aussi généralement python_env.yaml et un exemple d’entrée.
+
+2. Quelle est la différence entre une version et un alias ? Pourquoi le service d’inférence utilise-t-il un alias ?
+
+Une version identifie un enregistrement précis du modèle dans le registre. Un alias est une référence mobile, par exemple production ou staging, affectée à une version. Il permet de promouvoir ou de revenir à une version sans modifier l’URI utilisée par le client. Le service doit recharger le modèle pour appliquer ce changement : un processus de service déjà démarré ne bascule pas automatiquement.
+
+3. Vous devez expliquer une décision prise il y a six mois. Quelles informations journalisées mobilisez-vous ?
+
+Je retrouve la version exacte servie à la date de la décision, son run, le commit Git, la version des données, les paramètres, les métriques et les artefacts d’évaluation. Je consulte la signature et les dépendances pour reconstruire le contexte. Il faut aussi avoir conservé la requête réelle, le prétraitement, le seuil et la prédiction, avec les règles de confidentialité appropriées : les seuls journaux d’entraînement ne suffisent pas à expliquer une décision individuelle.
+
+4. Pourquoi journaliser le commit Git et la version du jeu de données comme tags de l’exécution ?
+
+Ils relient les résultats à l’état exact du code et des données, ce qui permet reproduction, comparaison et audit. Une désignation vague comme transactions v1 ne suffit pas sans correspondance avec une empreinte DVC ou une version immuable. Les tags sont modifiables : il convient aussi de conserver les références dans les artefacts et le dépôt.
+
+5. Quel est l’intérêt de la signature du modèle pour l’équipe qui développera l’API au TP 10 ?
+
+La signature définit le contrat d’entrée et de sortie : noms de colonnes, types et structure. L’équipe peut construire et tester les requêtes et obtenir une erreur explicite pour une colonne absente ou un type incompatible. Elle ne remplace pas la validation métier, par exemple montant positif ou nuit dans {0,1}.
+

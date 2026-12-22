@@ -1,0 +1,39 @@
+{
+  "trace": {
+    "django": "af819faa",
+    "expo": "872d1139",
+    "flutter": "5642f0d1"
+  },
+  "results": [
+    {
+      "test": "Flask v1",
+      "message": "Controle de fraude application web Flask\nMontant (MAD)\nAnciennete du compte (mois) \nOperations sur 24 h\nOperation de nuit \noui\nnon\nVerifier\nTransaction normale : probabilite 0.0011"
+    },
+    {
+      "test": "Flask v2",
+      "message": "Controle de fraude application web Flask\nMontant (MAD)\nAnciennete du compte (mois) \nOperations sur 24 h\nOperation de nuit \noui\nnon\nVerifier\nValeur hors bornes : montant"
+    },
+    {
+      "test": "Django -5",
+      "message": "Formulaire refuse, aucun appel API"
+    },
+    {
+      "test": "expo",
+      "message": "Benali, -5, 401, chargement et delai OK",
+      "duration_ms": 8397
+    },
+    {
+      "test": "flutter",
+      "message": "Benali, -5, 401, chargement et delai OK",
+      "duration_ms": 8597
+    },
+    {
+      "test": "Conteneur arrete",
+      "message": "Messages de connexion corrects : les deux mobiles et Django"
+    },
+    {
+      "test": "Sans CORS",
+      "message": "Refus dans les deux navigateurs; OPTIONS 400 et erreurs console"
+    }
+  ]
+}
